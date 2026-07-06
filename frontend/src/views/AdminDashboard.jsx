@@ -10,7 +10,13 @@ import {
   Moon, 
   Activity, 
   PlusCircle, 
-  Navigation
+  Navigation,
+  GraduationCap,
+  Camera,
+  MapPin,
+  Clock,
+  ChevronDown,
+  CheckCircle2
 } from 'lucide-react';
 import MapContainer from '../components/MapContainer';
 import BinMetricsChart from '../components/BinMetricsChart';
@@ -34,7 +40,13 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
   const [error, setError] = useState(null);
 
   // Layout and view states
-  const [activeTab, setActiveTab] = useState('dispatch'); // 'dispatch' or 'assets'
+  const [activeTab, setActiveTab] = useState('dispatch'); // 'dispatch' | 'assets' | 'reports'
+
+  // Student reports state
+  const [studentReports, setStudentReports] = useState([]);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [expandedReport, setExpandedReport] = useState(null);
+  const [reportFilter, setReportFilter] = useState('all'); // 'all' | 'Pending' | 'Resolved'
 
   // Asset creation form states
   const [binMac, setBinMac] = useState('');
@@ -78,10 +90,26 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
     }
   };
 
+  const fetchStudentReports = async () => {
+    setReportsLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/student-reports/`);
+      if (res.ok) setStudentReports(await res.json());
+    } catch (err) {
+      console.error('Failed to fetch student reports:', err);
+    } finally {
+      setReportsLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchData();
+    fetchStudentReports();
     // Refresh every 10 seconds for real-time IoT visualization
-    const interval = setInterval(fetchData, 10000);
+    const interval = setInterval(() => {
+      fetchData();
+      fetchStudentReports();
+    }, 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -318,6 +346,19 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
             >
               Asset Registry
             </button>
+            <button
+              onClick={() => { setActiveTab('reports'); fetchStudentReports(); }}
+              className={`flex-1 py-2 text-xs font-bold rounded-lg border-b-2 text-center transition cursor-pointer relative ${
+                activeTab === 'reports' ? activeTabClass : inactiveTabClass
+              }`}
+            >
+              Reports
+              {studentReports.filter(r => r.status === 'Pending').length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 rounded-full text-[8px] text-white font-bold flex items-center justify-center">
+                  {studentReports.filter(r => r.status === 'Pending').length}
+                </span>
+              )}
+            </button>
           </div>
 
           {activeTab === 'dispatch' ? (
@@ -385,10 +426,8 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
                 />
               </div>
             </>
-          ) : (
-            /* Asset Management registry tab */
+          ) : activeTab === 'assets' ? (
             <div className={`rounded-2xl p-5 shadow-lg border-none backdrop-blur-md flex flex-col gap-6 ${cardBgClass}`}>
-              
               {/* Form 1: Add IoT Smart Bin */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
@@ -468,7 +507,7 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
               {/* Form 2: Add Worker Driver/Vehicle */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-3 flex items-center gap-1.5">
-                  <Users className="w-4 h-4" /> Register Fleet Operator
+                  <PlusCircle className="w-4 h-4" /> Register Fleet Operator
                 </h3>
                 <form onSubmit={handleAddWorker} className="space-y-3">
                   <div>
@@ -504,6 +543,232 @@ export default function AdminDashboard({ theme, toggleTheme, navigate }) {
               </div>
 
             </div>
+          ) : (
+            <div className={`rounded-2xl shadow-lg border-none backdrop-blur-md flex flex-col gap-0 overflow-hidden ${cardBgClass}`}>
+            {/* Tab header */}
+            <div className={`px-5 py-4 flex items-center justify-between border-b ${
+              theme === 'dark' ? 'border-slate-800' : 'border-slate-100'
+            }`}>
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-violet-500" />
+                <h3 className="text-sm font-bold">All Student Reports</h3>
+                <span className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  theme === 'dark' ? 'bg-violet-900/40 text-violet-300' : 'bg-violet-50 text-violet-700'
+                }`}>
+                  {studentReports.length} total
+                </span>
+                {studentReports.filter(r => r.status === 'Pending').length > 0 && (
+                  <span className="px-1.5 py-0.5 bg-rose-500/20 text-rose-400 rounded-full text-[9px] font-bold">
+                    {studentReports.filter(r => r.status === 'Pending').length} pending
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={fetchStudentReports}
+                disabled={reportsLoading}
+                className={`p-1.5 rounded-lg cursor-pointer border-none transition ${
+                  theme === 'dark' ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${reportsLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+
+            {/* Filter pills */}
+            <div className={`flex gap-1.5 px-4 py-2.5 border-b ${
+              theme === 'dark' ? 'border-slate-800 bg-slate-900/30' : 'border-slate-100 bg-slate-50/60'
+            }`}>
+              {[
+                { id: 'all',      label: `All (${studentReports.length})` },
+                { id: 'Pending',  label: `⏳ Pending (${studentReports.filter(r => r.status === 'Pending').length})` },
+                { id: 'Resolved', label: `✅ Resolved (${studentReports.filter(r => r.status === 'Resolved').length})` },
+              ].map(f => (
+                <button
+                  key={f.id}
+                  onClick={() => setReportFilter(f.id)}
+                  className={`text-[10px] font-bold px-2.5 py-1 rounded-full cursor-pointer border-none transition whitespace-nowrap ${
+                    reportFilter === f.id
+                      ? (theme === 'dark' ? 'bg-violet-600 text-white' : 'bg-violet-600 text-white')
+                      : (theme === 'dark' ? 'bg-slate-800 text-slate-400 hover:bg-slate-700' : 'bg-white text-slate-500 hover:bg-slate-100 shadow-sm')
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Reports body */}
+            <div className="flex flex-col gap-0 overflow-y-auto flex-1" style={{ maxHeight: '480px' }}>
+              {reportsLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <RefreshCw className="w-6 h-6 animate-spin text-violet-400" />
+                </div>
+              ) : studentReports.filter(r => reportFilter === 'all' || r.status === reportFilter).length === 0 ? (
+                <div className={`flex flex-col items-center justify-center text-center p-10 ${
+                  theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
+                }`}>
+                  <GraduationCap className="w-10 h-10 mb-3 opacity-30" />
+                  <p className="text-sm font-semibold">
+                    {reportFilter === 'all' ? 'No student reports yet' : `No ${reportFilter.toLowerCase()} reports`}
+                  </p>
+                  <p className="text-xs mt-1 opacity-70">Reports submitted by students will appear here.</p>
+                </div>
+              ) : (
+                studentReports
+                  .filter(r => reportFilter === 'all' || r.status === reportFilter)
+                  .map((report, idx) => (
+                    <div
+                      key={report.id}
+                      className={`border-b last:border-b-0 cursor-pointer transition-all ${
+                        theme === 'dark'
+                          ? 'border-slate-800 hover:bg-slate-800/40'
+                          : 'border-slate-100 hover:bg-slate-50'
+                      } ${expandedReport === report.id ? (theme === 'dark' ? 'bg-slate-800/30' : 'bg-violet-50/40') : ''}`}
+                      onClick={() => setExpandedReport(expandedReport === report.id ? null : report.id)}
+                    >
+                      {/* Row */}
+                      <div className="px-4 py-3 flex items-start gap-3">
+                        {/* Index + status dot */}
+                        <div className="flex flex-col items-center gap-1 shrink-0">
+                          <span className={`text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center ${
+                            theme === 'dark' ? 'bg-slate-700 text-slate-400' : 'bg-slate-200 text-slate-500'
+                          }`}>{idx + 1}</span>
+                          <div className={`w-2 h-2 rounded-full ${
+                            report.status === 'Resolved' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                          }`} />
+                        </div>
+
+                        {/* Main info */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className={`text-xs font-bold truncate ${
+                              theme === 'dark' ? 'text-slate-200' : 'text-slate-800'
+                            }`}>
+                              {report.location_name || 'Unknown Location'}
+                            </p>
+                            <span className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${
+                              report.status === 'Resolved'
+                                ? (theme === 'dark' ? 'bg-emerald-900/50 text-emerald-400' : 'bg-emerald-50 text-emerald-700')
+                                : (theme === 'dark' ? 'bg-amber-900/50 text-amber-400' : 'bg-amber-50 text-amber-700')
+                            }`}>
+                              {report.status}
+                            </span>
+                          </div>
+
+                          {report.description && (
+                            <p className={`text-[10px] mt-0.5 line-clamp-2 ${
+                              theme === 'dark' ? 'text-slate-400' : 'text-slate-500'
+                            }`}>{report.description}</p>
+                          )}
+
+                          <div className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1.5 text-[9px] ${
+                            theme === 'dark' ? 'text-slate-500' : 'text-slate-400'
+                          }`}>
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-2.5 h-2.5" />
+                              {new Date(report.timestamp).toLocaleString()}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <MapPin className="w-2.5 h-2.5" />
+                              {report.latitude?.toFixed(5)}, {report.longitude?.toFixed(5)}
+                            </span>
+                            {report.image_data && (
+                              <span className="flex items-center gap-1 text-violet-400">
+                                <Camera className="w-2.5 h-2.5" /> Photo attached
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <ChevronDown className={`w-3.5 h-3.5 shrink-0 mt-0.5 transition-transform duration-200 ${
+                          expandedReport === report.id ? 'rotate-180' : ''
+                        } ${theme === 'dark' ? 'text-slate-600' : 'text-slate-400'}`} />
+                      </div>
+
+                      {/* Expanded detail */}
+                      {expandedReport === report.id && (
+                        <div className={`px-4 pb-4 space-y-3 border-t ${
+                          theme === 'dark' ? 'border-slate-800' : 'border-slate-100'
+                        }`}>
+                          {/* Full metadata */}
+                          <div className={`mt-3 grid grid-cols-2 gap-2 text-[10px] p-3 rounded-xl ${
+                            theme === 'dark' ? 'bg-slate-900/60' : 'bg-slate-50'
+                          }`}>
+                            <div>
+                              <span className={theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}>Report ID</span>
+                              <p className={`font-mono font-bold mt-0.5 ${
+                                theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
+                              }`}>#{report.id}</p>
+                            </div>
+                            <div>
+                              <span className={theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}>Submitted</span>
+                              <p className={`font-bold mt-0.5 ${
+                                theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
+                              }`}>{new Date(report.timestamp).toLocaleDateString()}</p>
+                            </div>
+                            <div className="col-span-2">
+                              <span className={theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}>GPS Coordinates</span>
+                              <p className={`font-mono font-bold mt-0.5 ${
+                                theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
+                              }`}>{report.latitude?.toFixed(6)}, {report.longitude?.toFixed(6)}</p>
+                            </div>
+                            {report.description && (
+                              <div className="col-span-2">
+                                <span className={theme === 'dark' ? 'text-slate-500' : 'text-slate-400'}>Description</span>
+                                <p className={`mt-0.5 leading-relaxed ${
+                                  theme === 'dark' ? 'text-slate-300' : 'text-slate-700'
+                                }`}>{report.description}</p>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Photo */}
+                          {report.image_data && (
+                            <img
+                              src={report.image_data}
+                              alt="Report photo"
+                              className="w-full rounded-xl object-cover max-h-52 shadow-md"
+                            />
+                          )}
+
+                          {/* Action buttons */}
+                          <div className="flex gap-2">
+                            {report.status === 'Pending' && (
+                              <button
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  try {
+                                    await fetch(`${API_BASE}/student-reports/${report.id}/status?status_update=Resolved`, { method: 'PATCH' });
+                                    fetchStudentReports();
+                                    setExpandedReport(null);
+                                  } catch {}
+                                }}
+                                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer border-none transition"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Mark Resolved
+                              </button>
+                            )}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMapCenter([report.latitude, report.longitude]);
+                              }}
+                              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold cursor-pointer border-none transition ${
+                                theme === 'dark'
+                                  ? 'bg-slate-700 hover:bg-slate-600 text-slate-200'
+                                  : 'bg-slate-200 hover:bg-slate-300 text-slate-700'
+                              }`}
+                            >
+                              <MapPin className="w-3.5 h-3.5" /> View on Map
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
           )}
 
         </div>

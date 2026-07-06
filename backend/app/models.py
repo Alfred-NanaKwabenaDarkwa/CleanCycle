@@ -42,3 +42,16 @@ class TelemetryLog(Base):
 
     # Relationship to Bin
     bin = relationship("Bin", back_populates="telemetry_logs")
+
+class StudentReport(Base):
+    __tablename__ = "student_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    description = Column(String, nullable=True)
+    latitude = Column(Float, nullable=False)
+    longitude = Column(Float, nullable=False)
+    image_data = Column(String, nullable=True)  # Stores base64-encoded image string
+    location_name = Column(String, nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+    status = Column(String, default="Pending")  # "Pending", "Resolved"
+

@@ -96,3 +96,47 @@ def update_worker_location(
         db.commit()
         db.refresh(db_worker)
     return db_worker
+
+# --- Student Report CRUD ---
+def create_student_report(
+    db: Session,
+    report_in: schemas.StudentReportCreate
+) -> models.StudentReport:
+    db_report = models.StudentReport(
+        description=report_in.description,
+        latitude=report_in.latitude,
+        longitude=report_in.longitude,
+        image_data=report_in.image_data,
+        location_name=report_in.location_name,
+        status="Pending"
+    )
+    db.add(db_report)
+    db.commit()
+    db.refresh(db_report)
+    return db_report
+
+def get_student_reports(
+    db: Session,
+    skip: int = 0,
+    limit: int = 100
+) -> List[models.StudentReport]:
+    return (
+        db.query(models.StudentReport)
+        .order_by(models.StudentReport.timestamp.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+def update_student_report_status(
+    db: Session,
+    report_id: int,
+    status: str
+) -> Optional[models.StudentReport]:
+    db_report = db.query(models.StudentReport).filter(models.StudentReport.id == report_id).first()
+    if db_report:
+        db_report.status = status
+        db.commit()
+        db.refresh(db_report)
+    return db_report
+

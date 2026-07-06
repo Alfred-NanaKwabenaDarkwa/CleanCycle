@@ -84,3 +84,24 @@ class OptimizeRouteResponse(BaseModel):
     vehicle_type: str
     total_distance_meters: float
     waypoints: List[Waypoint]
+
+# --- Student Report Schemas ---
+class StudentReportCreate(BaseModel):
+    description: Optional[str] = None
+    latitude: float
+    longitude: float
+    image_data: Optional[str] = None  # Base64-encoded image string
+    location_name: Optional[str] = None
+
+class StudentReportOut(BaseModel):
+    id: int
+    description: Optional[str] = None
+    latitude: float
+    longitude: float
+    image_data: Optional[str] = None
+    location_name: Optional[str] = None
+    timestamp: datetime
+    status: str
+
+    class Config:
+        from_attributes = True

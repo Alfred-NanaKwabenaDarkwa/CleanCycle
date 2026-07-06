@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import AdminDashboard from './views/AdminDashboard';
 import WorkerPWA from './views/WorkerPWA';
+import StudentPortal from './views/StudentPortal';
+import LoginPage from './views/LoginPage';
+import DriverView from './views/DriverView';
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname);
@@ -41,7 +44,36 @@ export default function App() {
     ? 'min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans transition-colors duration-300' 
     : 'min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans transition-colors duration-300';
 
-  // Standalone Worker PWA Route
+  // Login Page (Initial entry point)
+  if (path === '/' || path === '/login') {
+    return (
+      <LoginPage navigate={navigate} />
+    );
+  }
+
+  // Student Portal Route
+  if (path === '/student') {
+    return (
+      <div className={wrapperClass}>
+        <main className="flex-1 flex flex-col">
+          <StudentPortal navigate={navigate} theme={theme} />
+        </main>
+      </div>
+    );
+  }
+
+  // Driver View Route
+  if (path === '/driver') {
+    return (
+      <div className={wrapperClass}>
+        <main className="flex-1 flex flex-col">
+          <DriverView navigate={navigate} theme={theme} />
+        </main>
+      </div>
+    );
+  }
+
+  // Standalone Worker PWA Route (Fallback/Simulator)
   if (path === '/pwa' || path === '/worker') {
     return (
       <div className={wrapperClass}>
@@ -52,7 +84,7 @@ export default function App() {
     );
   }
 
-  // Standalone Supervisor Admin Dashboard Route
+  // Supervisor Admin Dashboard Route (/admin or anything else)
   return (
     <div className={wrapperClass}>
       <main className="flex-1 flex flex-col">

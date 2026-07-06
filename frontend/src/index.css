@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap');
 
+@theme {
+  --font-size-xs: 0.95rem;   /* Larger text-xs */
+  --font-size-sm: 1.1rem;    /* Larger text-sm */
+  --font-size-base: 1.3rem;  /* Larger text-base */
+  --font-size-lg: 1.45rem;   /* Larger text-lg */
+  --font-size-xl: 1.7rem;    /* Larger text-xl */
+  --font-size-2xl: 2.0rem;   /* Larger text-2xl */
+  --font-size-3xl: 2.5rem;   /* Larger text-3xl */
+  --font-size-4xl: 3.25rem;  /* Larger text-4xl */
+}
+
 /* ── Global resets ──────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -14,6 +25,7 @@ html, body, #root {
 
 body {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  font-size: 1.15rem; /* Scale up base unstyled text size */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.3s ease, color 0.3s ease;

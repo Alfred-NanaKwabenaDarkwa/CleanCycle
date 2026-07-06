@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # pyrefly: ignore [missing-import]
 from .database import engine, Base, SessionLocal
 # pyrefly: ignore [missing-import]
-from .routers import bins, workers, routing
+from .routers import bins, workers, routing, student_reports
 # pyrefly: ignore [missing-import]
 from .config import settings
 from . import models
@@ -34,6 +34,8 @@ app.add_middleware(
 app.include_router(bins.router, prefix="/api")
 app.include_router(workers.router, prefix="/api")
 app.include_router(routing.router, prefix="/api")
+app.include_router(student_reports.router, prefix="/api")
+
 
 @app.get("/api/health")
 def health_check():
@@ -96,10 +98,102 @@ def startup_event():
                     inorganic_fill_rate=88.5,
                     bin_type="Department"
                 ),
+                # ── 5 Additional UG Legon Locations ──
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:06",
+                    location_name="Legon Hall (Akuafo)",
+                    latitude=5.6558,
+                    longitude=-0.1885,
+                    organic_fill_rate=85.0,
+                    inorganic_fill_rate=72.0,
+                    bin_type="Hostel"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:07",
+                    location_name="JQB Cafeteria & Canteen",
+                    latitude=5.6497,
+                    longitude=-0.1880,
+                    organic_fill_rate=94.0,
+                    inorganic_fill_rate=60.5,
+                    bin_type="Canteen"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:08",
+                    location_name="Institute of Statistical Sciences",
+                    latitude=5.6512,
+                    longitude=-0.1845,
+                    organic_fill_rate=42.0,
+                    inorganic_fill_rate=31.0,
+                    bin_type="Department"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:09",
+                    location_name="Mensah Sarbah Hall",
+                    latitude=5.6530,
+                    longitude=-0.1910,
+                    organic_fill_rate=76.5,
+                    inorganic_fill_rate=89.0,
+                    bin_type="Hostel"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:10",
+                    location_name="Pentagon Student Hostel",
+                    latitude=5.6475,
+                    longitude=-0.1900,
+                    organic_fill_rate=58.0,
+                    inorganic_fill_rate=22.0,
+                    bin_type="Hostel"
+                ),
+                # ── 5 Additional UG Legon Locations (Batch 2) ──
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:11",
+                    location_name="School of Law Library",
+                    latitude=5.6522,
+                    longitude=-0.1857,
+                    organic_fill_rate=47.0,
+                    inorganic_fill_rate=83.5,
+                    bin_type="Department"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:12",
+                    location_name="Jean Nelson Aka Hall",
+                    latitude=5.6562,
+                    longitude=-0.1875,
+                    organic_fill_rate=88.5,
+                    inorganic_fill_rate=71.0,
+                    bin_type="Hostel"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:13",
+                    location_name="University Hospital Canteen",
+                    latitude=5.6488,
+                    longitude=-0.1910,
+                    organic_fill_rate=92.0,
+                    inorganic_fill_rate=55.0,
+                    bin_type="Canteen"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:14",
+                    location_name="SRC Secretariat",
+                    latitude=5.6509,
+                    longitude=-0.1878,
+                    organic_fill_rate=38.0,
+                    inorganic_fill_rate=27.5,
+                    bin_type="Department"
+                ),
+                models.Bin(
+                    mac_address="AA:BB:CC:DD:EE:15",
+                    location_name="Akuafo Hall Dining",
+                    latitude=5.6545,
+                    longitude=-0.1905,
+                    organic_fill_rate=81.0,
+                    inorganic_fill_rate=66.5,
+                    bin_type="Canteen"
+                ),
             ]
             db.add_all(sample_bins)
             db.commit()
-            print("Successfully seeded 5 University of Ghana campus bins.")
+            print("Successfully seeded 15 University of Ghana campus bins.")
 
         # 2. Seed Workers if none exist
         if db.query(models.Worker).count() == 0:
