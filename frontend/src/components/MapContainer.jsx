@@ -179,7 +179,9 @@ export default function MapContainer({ bins = [], workers = [], activeRoute = nu
         </Marker>
 
         {/* Dynamic Campus Bins */}
-        {bins.map(bin => (
+        {bins.map(bin => {
+          const isMyBin = bin.mac_address === 'MY_BIN_MAC';
+          return (
           <Marker
             key={bin.id}
             position={[bin.latitude, bin.longitude]}
@@ -187,7 +189,12 @@ export default function MapContainer({ bins = [], workers = [], activeRoute = nu
           >
             <Popup>
               <div className="text-slate-900 p-1 min-w-[180px]">
-                <h3 className="font-bold text-sm border-b pb-1 mb-1">{bin.location_name}</h3>
+                <h3 className="font-bold text-sm border-b pb-1 mb-1 flex items-center gap-1.5">
+                  {bin.location_name}
+                  {isMyBin && (
+                    <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase tracking-wider">🟢 Live IoT</span>
+                  )}
+                </h3>
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between">
                     <span>MAC Board ID:</span>
@@ -197,18 +204,29 @@ export default function MapContainer({ bins = [], workers = [], activeRoute = nu
                     <span>Type:</span>
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">{bin.bin_type}</span>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span>Organic:</span>
-                    <span className={`font-bold ${bin.organic_fill_rate >= 80 ? 'text-rose-600' : bin.organic_fill_rate >= 50 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                      {bin.organic_fill_rate.toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span>Inorganic:</span>
-                    <span className={`font-bold ${bin.inorganic_fill_rate >= 80 ? 'text-rose-600' : bin.inorganic_fill_rate >= 50 ? 'text-amber-600' : 'text-emerald-600'}`}>
-                      {bin.inorganic_fill_rate.toFixed(1)}%
-                    </span>
-                  </div>
+                  {isMyBin ? (
+                    <div className="flex justify-between items-center">
+                      <span className="font-semibold">Fill Rate:</span>
+                      <span className={`font-bold text-sm ${bin.organic_fill_rate >= 80 ? 'text-rose-600' : bin.organic_fill_rate >= 50 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                        {bin.organic_fill_rate.toFixed(1)}%
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex justify-between items-center">
+                        <span>Organic:</span>
+                        <span className={`font-bold ${bin.organic_fill_rate >= 80 ? 'text-rose-600' : bin.organic_fill_rate >= 50 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                          {bin.organic_fill_rate.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span>Inorganic:</span>
+                        <span className={`font-bold ${bin.inorganic_fill_rate >= 80 ? 'text-rose-600' : bin.inorganic_fill_rate >= 50 ? 'text-amber-600' : 'text-emerald-600'}`}>
+                          {bin.inorganic_fill_rate.toFixed(1)}%
+                        </span>
+                      </div>
+                    </>
+                  )}
                   <div className="text-[9px] text-slate-400 mt-2">
                     Updated: {new Date(bin.last_updated).toLocaleTimeString()}
                   </div>
@@ -216,7 +234,8 @@ export default function MapContainer({ bins = [], workers = [], activeRoute = nu
               </div>
             </Popup>
           </Marker>
-        ))}
+          );
+        })}
 
         {/* Active Collection Workers */}
         {workers.map(worker => (

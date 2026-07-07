@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 # pyrefly: ignore [missing-import]
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -11,6 +12,9 @@ class Settings(BaseSettings):
     # Sensor thresholds in cm
     EMPTY_BIN_DISTANCE_CM: float = 100.0
     FULL_BIN_DISTANCE_CM: float = 10.0
+
+    THINGSPEAK_CHANNEL_ID: Optional[str] = None
+    THINGSPEAK_READ_API_KEY: Optional[str] = None
 
     model_config = SettingsConfigDict(
         env_file=os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"),

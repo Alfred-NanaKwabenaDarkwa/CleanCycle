@@ -223,6 +223,27 @@ def startup_event():
             db.add_all(sample_workers)
             db.commit()
             print("Successfully seeded 3 fleet operators (2 active, 1 inactive).")
+        
+        # 3. Ensure 'mybin' exists in the database
+        mybin = db.query(models.Bin).filter(models.Bin.mac_address == "MY_BIN_MAC").first()
+        if not mybin:
+            mybin = models.Bin(
+                mac_address="MY_BIN_MAC",
+                location_name="mybin",
+                latitude=5.6500,
+                longitude=-0.1870,
+                organic_fill_rate=0.0,
+                inorganic_fill_rate=0.0,
+                bin_type="Department"
+            )
+            db.add(mybin)
+            db.commit()
+            print("Successfully registered 'mybin' in the database.")
+            
+        # 4. Start ThingSpeak polling background loop
+        import asyncio
+        from .services.thingspeak import start_thingspeak_poller
+        asyncio.create_task(start_thingspeak_poller())
     finally:
         db.close()
 
